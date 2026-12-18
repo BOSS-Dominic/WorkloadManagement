@@ -65,13 +65,16 @@
 ## 重构路线图
 
 - [x] 仓库初始化：`.gitignore`、`README`、数据库脚本、数据库密码脱敏
-- [ ] 构建与测试规范化：整理 `pom.xml`、补充单元测试、引入 Maven Wrapper
-- [ ] 工作量计算核心重构：抽取 `WorkloadCalculator`，对齐论文公式，修复计算缺陷
-- [ ] 聚合统计去重：消除 `StudentServiceImpl` 与 `WorkloadServiceImpl` 中的重复逻辑
-- [ ] SQL 与持久层修复：补齐更新字段、参数绑定、按关键字/分页下推到数据库
-- [ ] 安全加固：登录鉴权拦截器、BCrypt 密码存储、敏感操作改为 POST、CSRF/校验
-- [ ] 文件导出优化：改为流式下载，移除 `D:\` 硬编码路径；导入支持上传文件
-- [ ] 界面与现代工程化：页面统一、前后端接口规范（REST/JSON）、CI 工作流
+- [x] 构建与测试规范化：整理 `pom.xml`、启用并补充单元测试（21 个用例）
+- [x] 工作量计算核心重构：抽取纯函数 `WorkloadCalculator`，对齐论文公式并修复计算缺陷
+- [x] 聚合统计去重：`WorkloadServiceImpl` 改为 `LinkedHashMap` 分组，统一走 `WorkloadCalculator`
+- [x] 清理历史原型代码：删除未使用的 Student/Dao/Station 旧表代码与手工脚本
+- [x] Excel 使用体验：导出改为浏览器流式下载、导入改为页面上传文件，表头中文化
+- [x] SQL 修复：课程更新补齐集中/分散、实习基地字段，模糊查询改为 `CONCAT` 参数绑定
+- [x] 登录流程修复：校验账号密码与身份，修复 `/api/login` 忽略密码的问题
+- [ ] 安全加固：登录鉴权拦截器、BCrypt 密码存储、敏感操作改为 POST、CSRF/参数校验
+- [ ] 查询下推：课程搜索与分页下推到 SQL；`WorkloadServiceImpl` 当前仍为全表加载后分组
+- [ ] 工程化完善：Maven Wrapper、数据库集成测试（H2/Testcontainers）、GitHub Actions CI
 
 ## 许可证
 

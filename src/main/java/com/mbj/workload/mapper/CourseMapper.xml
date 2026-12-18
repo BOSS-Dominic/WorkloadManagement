@@ -34,14 +34,16 @@
 		#{worktime,jdbcType=VARCHAR},
 		worktimeinfact =
 		#{worktimeinfact,jdbcType=VARCHAR},
-		worktime =
-		#{worktime,jdbcType=VARCHAR},
-		note =
-		#{note,jdbcType=VARCHAR},
+		concentratedordispersion =
+		#{concentratedordispersion,jdbcType=VARCHAR},
 		insideoroutside =
 		#{insideoroutside,jdbcType=VARCHAR},
 		workside =
-		#{workside,jdbcType=VARCHAR}
+		#{workside,jdbcType=VARCHAR},
+		isbase =
+		#{isbase,jdbcType=VARCHAR},
+		note =
+		#{note,jdbcType=VARCHAR}
 		where sid = #{sid,jdbcType=INTEGER}
 	</update>
 
@@ -50,7 +52,7 @@
 		(sid, opencoursename,courseid,coursename,coursetype,teachername,classname,classpersonnumber,worktime,worktimeinfact,
 		concentratedordispersion,insideoroutside,workside,isbase,note)
 		values
-		(#{sid, jdbcType=VARCHAR}, #{opencoursename,jdbcType=VARCHAR},#{courseid,jdbcType=VARCHAR},#{coursename,jdbcType=VARCHAR},
+		(#{sid, jdbcType=INTEGER}, #{opencoursename,jdbcType=VARCHAR},#{courseid,jdbcType=VARCHAR},#{coursename,jdbcType=VARCHAR},
 		#{coursetype,jdbcType=VARCHAR},
 		#{teachername,jdbcType=VARCHAR},#{classname,jdbcType=VARCHAR},#{classpersonnumber,jdbcType=VARCHAR},#{worktime,jdbcType=VARCHAR},#{worktimeinfact,jdbcType=VARCHAR}
 		,#{concentratedordispersion,jdbcType=VARCHAR},#{insideoroutside,jdbcType=VARCHAR},#{workside,jdbcType=VARCHAR},
@@ -72,7 +74,7 @@
 		(sid, opencoursename,courseid,coursename,coursetype,teachername,classname,classpersonnumber,worktime,worktimeinfact,
 		concentratedordispersion,insideoroutside,workside,isbase,note)
 		values
-		(#{sid, jdbcType=VARCHAR}, #{opencoursename,jdbcType=VARCHAR},#{courseid,jdbcType=VARCHAR},#{coursename,jdbcType=VARCHAR},
+		(#{sid, jdbcType=INTEGER}, #{opencoursename,jdbcType=VARCHAR},#{courseid,jdbcType=VARCHAR},#{coursename,jdbcType=VARCHAR},
 		#{coursetype,jdbcType=VARCHAR},
 		#{teachername,jdbcType=VARCHAR},#{classname,jdbcType=VARCHAR},#{classpersonnumber,jdbcType=VARCHAR},#{worktime,jdbcType=VARCHAR},#{worktimeinfact,jdbcType=VARCHAR}
 		,#{concentratedordispersion,jdbcType=VARCHAR},#{insideoroutside,jdbcType=VARCHAR},#{workside,jdbcType=VARCHAR},
@@ -88,7 +90,7 @@
             parameterType="java.lang.String">
 		select *
 		from course
-		where CONCAT(IFNULL(`opencoursename`,''),IFNULL(`coursename`,''),IFNULL(`coursetype`,''),IFNULL(`teachername`,''),IFNULL(`classname`,''),IFNULL(`classpersonnumber`,'')) like "%"#{kw,jdbcType=VARCHAR}"%"
+		where CONCAT(IFNULL(`opencoursename`,''),IFNULL(`coursename`,''),IFNULL(`coursetype`,''),IFNULL(`teachername`,''),IFNULL(`classname`,''),IFNULL(`classpersonnumber`,'')) like CONCAT('%', #{kw,jdbcType=VARCHAR}, '%')
 	</select>
 
 	<select id="selectAllCount" resultType="java.lang.Integer">
