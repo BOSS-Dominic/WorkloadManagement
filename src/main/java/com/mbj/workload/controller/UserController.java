@@ -1,12 +1,8 @@
 package com.mbj.workload.controller;
 
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.TimeZone;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -18,25 +14,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
-import com.mbj.workload.service.StudentService;
-import com.mbj.workload.poi.excel.ExcelExportUtil;
-import com.mbj.workload.poi.excel.ExcelImportUtil;
-
 /**
  * @author yyj
  */
 @Controller
 public class UserController {
 
-    // old
-    @Autowired
-    private StudentService studentService;
-
     @Autowired
     private UserService userService;
 
     // 日志
-    Logger log = LoggerFactory.getLogger(UserController.class);
+    private static final Logger log = LoggerFactory.getLogger(UserController.class);
 
     @RequestMapping(value = "/user/list", method = {RequestMethod.GET})
     public String list(HttpServletRequest request) {

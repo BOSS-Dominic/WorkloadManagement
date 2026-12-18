@@ -3,10 +3,7 @@ package com.mbj.workload.controller;
 import com.github.pagehelper.PageInfo;
 import com.mbj.workload.bean.Course;
 import com.mbj.workload.bean.R;
-import com.mbj.workload.bean.Station;
-import com.mbj.workload.bean.User;
 import com.mbj.workload.service.CourseService;
-import com.mbj.workload.service.StudentService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +25,7 @@ public class CourseController {
     private CourseService courseService;
 
     // 日志
-    Logger log = LoggerFactory.getLogger(UserController.class);
+    private static final Logger log = LoggerFactory.getLogger(CourseController.class);
 
     @RequestMapping(value = "/course/list", method = {RequestMethod.GET})
     public String list(@RequestParam("no") Integer num,

@@ -1,6 +1,5 @@
 package com.mbj.workload.dao;
 
-import com.mbj.workload.bean.Person;
 import com.mbj.workload.bean.User;
 
 import java.util.List;

@@ -6,7 +6,6 @@ import com.mbj.workload.bean.User;
 import com.mbj.workload.dao.UserDao;
 import org.springframework.stereotype.Service;
 
-import com.mbj.workload.bean.Person;
 import com.mbj.workload.service.UserLoginService;
 
 
