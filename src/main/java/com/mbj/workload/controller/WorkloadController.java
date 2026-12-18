@@ -8,6 +8,7 @@ import com.mbj.workload.bean.TeacherCount;
 import com.mbj.workload.poi.excel.ExcelExportUtil;
 import com.mbj.workload.poi.excel.ExcelImportUtil;
 import com.mbj.workload.service.WorkloadService;
+import org.apache.poi.ss.usermodel.Workbook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,8 +17,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,11 +31,10 @@ import java.util.Map;
 @Controller
 public class WorkloadController {
 
+    private static final Logger log = LoggerFactory.getLogger(WorkloadController.class);
+
     @Autowired
     private WorkloadService workloadService;
-
-    // 日志
-    Logger log = LoggerFactory.getLogger(UserController.class);
 
     @RequestMapping(value = "/workload/list", method = {RequestMethod.GET})
     public String list(@RequestParam("no") Integer num,
@@ -70,76 +75,75 @@ public class WorkloadController {
     }
 
     @RequestMapping(value = "/workload/view/export", method = {RequestMethod.GET})
-    public String exportView(){
+    public String exportView() {
         return "admin/workload_export";
     }
 
     @RequestMapping(value = "/workload/view/import", method = {RequestMethod.GET})
-    public String importView(){
+    public String importView() {
         return "admin/workload_import";
     }
 
     @RequestMapping(value = "/workload/export/all", method = {RequestMethod.GET})
-    public String exportAllCourse(HttpServletRequest request) {
-        try {
-            List<Course> list = workloadService.selectAll();
-            String filePath = "D:\\AllCourse.xls";
-            ExcelExportUtil.exportToFile(filePath, list);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return "admin/workload_export";
+    public void exportAllCourse(HttpServletResponse response) throws IOException {
+        writeExcel(response, "AllCourse.xls", Course.class, workloadService.selectAll());
     }
 
     @RequestMapping(value = "/workload/export/teacher", method = {RequestMethod.GET})
-    public String exportTeacher(HttpServletRequest request) {
-        List<TeacherCount> teacherCounts = workloadService.selectByTeacher();
-        String filePath = "D:\\CalculateByTeacher.xls";
-        ExcelExportUtil.exportToFile(filePath, teacherCounts);
-        return "admin/workload_export";
+    public void exportTeacher(HttpServletResponse response) throws IOException {
+        writeExcel(response, "CalculateByTeacher.xls", TeacherCount.class, workloadService.selectByTeacher());
     }
 
     @RequestMapping(value = "/workload/export/institute", method = {RequestMethod.GET})
-    public String exportInstitute(HttpServletRequest request) {
-        List<InstituteCount> instituteCounts = workloadService.selectByInstitute();
-        String filePath = "D:\\CalculateByInstitute.xls";
-        ExcelExportUtil.exportToFile(filePath, instituteCounts);
-        return "admin/workload_export";
+    public void exportInstitute(HttpServletResponse response) throws IOException {
+        writeExcel(response, "CalculateByInstitute.xls", InstituteCount.class, workloadService.selectByInstitute());
     }
 
     @RequestMapping(value = "/workload/export/class", method = {RequestMethod.GET})
-    public String exportClass(HttpServletRequest request) {
-        List<CourseCount> courseCounts = workloadService.selectByClassType();
-        String filePath = "D:\\CalculateByClassType.xls";
-        ExcelExportUtil.exportToFile(filePath, courseCounts);
-        return "admin/workload_export";
+    public void exportClass(HttpServletResponse response) throws IOException {
+        writeExcel(response, "CalculateByClassType.xls", CourseCount.class, workloadService.selectByClassType());
     }
 
+    /**
+     * 通过浏览器上传 Excel 文件并导入课程信息，已存在的课程代码计入 fail。
+     */
     @ResponseBody
-    @RequestMapping(value = "/workload/import", method = {RequestMethod.GET})
-    public Map<String, Integer> importCourse(HttpServletRequest request) {
+    @RequestMapping(value = "/workload/import", method = {RequestMethod.POST})
+    public Map<String, Object> importCourse(@RequestParam("file") MultipartFile file) {
         int success = 0;
         int fail = 0;
-        try {
-            String path = "D:\\Course.xls";
-            @SuppressWarnings("unchecked")
-            List<Course> CourseList = (List<Course>) ExcelImportUtil
-                    .importExcel(path, Course.class);
-            for (Course s : CourseList) {
-                boolean b = workloadService.addCourse(s);
-                if (b) {
-                    success++;
-                } else {
-                    fail++;
+        Map<String, Object> result = new HashMap<>();
+        if (file == null || file.isEmpty()) {
+            result.put("success", 0);
+            result.put("fail", 0);
+            result.put("message", "请选择要导入的 Excel 文件");
+            return result;
+        }
+        try (InputStream in = file.getInputStream()) {
+            List<?> courseList = ExcelImportUtil.importExcel(in, Course.class);
+            if (courseList != null) {
+                for (Object item : courseList) {
+                    if (!(item instanceof Course)) {
+                        continue;
+                    }
+                    if (workloadService.addCourse((Course) item)) {
+                        success++;
+                    } else {
+                        fail++;
+                    }
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("导入课程 Excel 失败", e);
+            result.put("success", success);
+            result.put("fail", fail);
+            result.put("message", "导入失败：" + e.getMessage());
+            return result;
         }
-        Map<String, Integer> map = new HashMap<>();
-        map.put("success", success);
-        map.put("fail", fail);
-        return map;
+        result.put("success", success);
+        result.put("fail", fail);
+        result.put("message", "导入完成：成功 " + success + " 条，已存在 " + fail + " 条");
+        return result;
     }
 
     @RequestMapping(value = "/workload/course/search", method = {RequestMethod.GET})
@@ -174,4 +178,16 @@ public class WorkloadController {
         return "admin/workload_cla";
     }
 
+    /**
+     * 将 Excel 直接写入 HTTP 响应流，浏览器触发下载，不再落地到服务器磁盘。
+     */
+    private void writeExcel(HttpServletResponse response, String fileName, Class<?> sheetClass, List<?> data)
+            throws IOException {
+        Workbook workbook = ExcelExportUtil.exportWorkbook(sheetClass, data);
+        response.setContentType("application/vnd.ms-excel;charset=UTF-8");
+        response.setHeader("Content-Disposition", "attachment; filename=\"" + fileName + "\"");
+        OutputStream out = response.getOutputStream();
+        ExcelExportUtil.writeWorkbook(workbook, out);
+        out.flush();
+    }
 }

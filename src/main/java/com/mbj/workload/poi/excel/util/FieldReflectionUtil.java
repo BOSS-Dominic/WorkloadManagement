@@ -144,7 +144,7 @@ public final class FieldReflectionUtil {
 
 		ExcelField excelField = field.getAnnotation(ExcelField.class);
 		if(value==null) {
-			return null;
+			return "";
 		}
 
 		if (Boolean.class.equals(fieldType) || Boolean.TYPE.equals(fieldType)) {

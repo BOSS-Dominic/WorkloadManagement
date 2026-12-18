@@ -10,9 +10,12 @@ import org.slf4j.LoggerFactory;
 
 import java.io.ByteArrayOutputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -41,23 +44,49 @@ public class ExcelExportUtil {
 
         // sheet
         for (List<?> dataList: sheetDataListArr) {
-            makeSheet(workbook, dataList);
+            if (dataList == null || dataList.isEmpty()) {
+                throw new RuntimeException(">>>>>>>>>>> xxl-excel error, data can not be empty.");
+            }
+            makeSheet(workbook, dataList.get(0).getClass(), dataList);
         }
 
         return workbook;
     }
 
-    private static void makeSheet(Workbook workbook, List<?> sheetDataList){
-        // data
-        if (sheetDataList==null || sheetDataList.size()==0) {
-            throw new RuntimeException(">>>>>>>>>>> xxl-excel error, data can not be empty.");
+    /**
+     * 按指定类型导出单张 Sheet（数据为空时也会输出表头，便于导出空报表）。
+     *
+     * @param sheetClass Sheet 对应的 Java 类型（用于读取 @ExcelSheet / @ExcelField 注解）
+     * @param dataList   数据列表，可为空
+     * @return Workbook
+     */
+    public static Workbook exportWorkbook(Class<?> sheetClass, List<?> dataList) {
+        if (sheetClass == null) {
+            throw new IllegalArgumentException("sheetClass must not be null");
         }
+        Workbook workbook = new HSSFWorkbook();
+        makeSheet(workbook, sheetClass, dataList == null ? Collections.emptyList() : dataList);
+        return workbook;
+    }
 
+    /**
+     * 将工作簿写入输出流（由调用方负责关闭流）。
+     */
+    public static void writeWorkbook(Workbook workbook, OutputStream outputStream) {
+        try {
+            workbook.write(outputStream);
+            outputStream.flush();
+        } catch (IOException e) {
+            logger.error(e.getMessage(), e);
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static void makeSheet(Workbook workbook, Class<?> sheetClass, List<?> sheetDataList){
         // sheet
-        Class<?> sheetClass = sheetDataList.get(0).getClass();
         ExcelSheet excelSheet = sheetClass.getAnnotation(ExcelSheet.class);
 
-        String sheetName = sheetDataList.get(0).getClass().getSimpleName();
+        String sheetName = sheetClass.getSimpleName();
         int headColorIndex = -1;
         if (excelSheet != null) {
             if (excelSheet.name()!=null && excelSheet.name().trim().length()>0) {

@@ -240,8 +240,11 @@
                             <div class="tab-content">
                                 <div class="tab-pane active">
                                     <div class="tab-pane active">
-                                        <p>请将Excel文件放入D盘根目录！</p>
-                                        <button type="button" class="btn btn-primary m-r-5" id="import">导 入</button>
+                                        <p>请选择课程信息 Excel 文件（.xls / .xlsx），列顺序需与导出模板一致，已存在的课程代码会自动跳过。</p>
+                                        <div class="form-inline">
+                                            <input type="file" id="excelFile" accept=".xls,.xlsx" class="form-control m-r-5"/>
+                                            <button type="button" class="btn btn-primary m-r-5" id="import">导 入</button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -267,19 +270,28 @@
         });
 
         $("#import").click(function () {
+            var fileInput = document.getElementById('excelFile');
+            if (!fileInput.files || fileInput.files.length === 0) {
+                alert('请先选择 Excel 文件');
+                return;
+            }
+            var formData = new FormData();
+            formData.append('file', fileInput.files[0]);
             $.ajax({
                 url: '/workload/import',
-                type: 'get',
-                contentType: 'application/json',
+                type: 'post',
+                data: formData,
+                processData: false,
+                contentType: false,
                 success: function (res) {
-                    alert('导入' + res.success + '条, ' + res.fail + '条数据已存在')
-                    location.reload()
+                    alert(res.message || ('导入' + res.success + '条, ' + res.fail + '条数据已存在'));
+                    location.reload();
                 },
                 error: function (e) {
-                    alert('导入失败！')
-                    console.log(e)
+                    alert('导入失败！');
+                    console.log(e);
                 }
-            })
+            });
         });
     });
 </script>
