@@ -1,0 +1,13 @@
+# MySQL 8.x 连接配置示例
+# 复制本文件为同目录下的 jdbc.properties，并按本地环境修改（该文件不会被提交到仓库）
+driver=com.mysql.cj.jdbc.Driver
+url=jdbc:mysql://localhost:3306/station?serverTimezone=GMT%2B8&useUnicode=true&characterEncoding=UTF-8
+username=root
+password=your_password_here
+
+# 连接池参数（DBCP）
+initialSize=0
+maxActive=20
+maxIdle=20
+minIdle=1
+maxWait=60000

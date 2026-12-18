@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.mbj.workload.dao.UserDao">
+    <!-- 用户mapper -->
+    <resultMap id="BaseResultMap" type="com.mbj.workload.bean.User">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="code" property="code" jdbcType="VARCHAR"/>
+        <result column="name" property="name" jdbcType="VARCHAR"/>
+        <result column="type" property="type" jdbcType="VARCHAR"/>
+        <result column="isDelete" property="isDelete" jdbcType="VARCHAR"/>
+        <result column="password" property="password" jdbcType="VARCHAR"/>
+        <result column="gender" property="gender" jdbcType="VARCHAR"/>
+        <result column="text" property="text" jdbcType="VARCHAR"/>
+        <result column="item" property="item" jdbcType="VARCHAR"/>
+
+    </resultMap>
+    <sql id="PersonList">
+		id,name,code,type,isDelete,password,gender,text,item
+	</sql>
+
+    <!-- 通过用户名查找学生-->
+    <select id="findStudentByUsername" resultMap="BaseResultMap"
+            parameterType="java.lang.String">
+        select
+        <include refid="PersonList"/>
+        from student
+        where name = #{userName,jdbcType=VARCHAR} or code = #{userName,jdbcType=VARCHAR}
+    </select>
+
+    <!-- 通过用户名查找教师-->
+    <select id="findTeacherByUsername" resultMap="BaseResultMap"
+            parameterType="java.lang.String">
+        select
+        <include refid="PersonList"/>
+        from teacher
+        where name = #{userName,jdbcType=VARCHAR} or code = #{userName,jdbcType=VARCHAR}
+    </select>
+
+    <!-- 通过用户名查找管理员-->
+    <select id="findAdminByUsername" resultMap="BaseResultMap"
+            parameterType="java.lang.String">
+        select
+        <include refid="PersonList"/>
+        from admin
+        where name = #{userName,jdbcType=VARCHAR} or code = #{userName,jdbcType=VARCHAR}
+    </select>
+
+    <select id="selectAllStudent" resultMap="BaseResultMap"
+            parameterType="java.lang.String">
+        select *
+        from student
+    </select>
+
+    <select id="selectAllTeacher" resultMap="BaseResultMap"
+            parameterType="java.lang.String">
+        select *
+        from teacher
+    </select>
+
+    <select id="selectAllAdmin" resultMap="BaseResultMap"
+            parameterType="java.lang.String">
+        select *
+        from admin
+    </select>
+
+    <insert id="addStudent" parameterType="com.mbj.workload.bean.User">
+		insert into student
+		(`name`,`code`,`type`,`isDelete`,`password`,`gender`,`text`,`item`)
+		values
+		(#{name,jdbcType=VARCHAR},#{code,jdbcType=VARCHAR},
+		#{type,jdbcType=VARCHAR},#{isDelete,jdbcType=VARCHAR},#{password,jdbcType=VARCHAR},#{gender,jdbcType=VARCHAR},#{text,jdbcType=VARCHAR},#{item,jdbcType=VARCHAR}
+		)
+	</insert>
+
+    <insert id="addTeacher" parameterType="com.mbj.workload.bean.User">
+		insert into teacher
+		(`name`,`code`,`type`,`isDelete`,`password`,`gender`,`text`,`item`)
+		values
+		(#{name,jdbcType=VARCHAR},#{code,jdbcType=VARCHAR},
+		#{type,jdbcType=VARCHAR},#{isDelete,jdbcType=VARCHAR},#{password,jdbcType=VARCHAR},#{gender,jdbcType=VARCHAR},#{text,jdbcType=VARCHAR},#{item,jdbcType=VARCHAR}
+		)
+	</insert>
+
+    <insert id="addAdmin" parameterType="com.mbj.workload.bean.User">
+		insert into admin
+		(`name`,`code`,`type`,`isDelete`,`password`,`gender`,`text`,`item`)
+		values
+		(#{name,jdbcType=VARCHAR},#{code,jdbcType=VARCHAR},
+		#{type,jdbcType=VARCHAR},#{isDelete,jdbcType=VARCHAR},#{password,jdbcType=VARCHAR},#{gender,jdbcType=VARCHAR},#{text,jdbcType=VARCHAR},#{item,jdbcType=VARCHAR}
+		)
+	</insert>
+
+    <delete id="deleteStudent" parameterType="java.lang.Integer">
+		delete from student
+		where id = #{id,jdbcType=INTEGER}
+	</delete>
+
+    <delete id="deleteTeacher" parameterType="java.lang.Integer">
+		delete from teacher
+		where id = #{id,jdbcType=INTEGER}
+	</delete>
+
+    <delete id="deleteAdmin" parameterType="java.lang.Integer">
+		delete from admin
+		where id = #{id,jdbcType=INTEGER}
+	</delete>
+
+    <update id="updateStudent" parameterType="com.mbj.workload.bean.User">
+		update student
+		set
+		name
+		= #{name,jdbcType=VARCHAR},
+		code
+		= #{code,jdbcType=VARCHAR},
+		password =
+		#{password,jdbcType=VARCHAR},
+		isDelete =
+		#{isDelete,jdbcType=VARCHAR},
+		gender =
+		#{gender,jdbcType=VARCHAR},
+		text =
+		#{text,jdbcType=VARCHAR},
+		item =
+		#{item,jdbcType=VARCHAR}
+		where id = #{id,jdbcType=INTEGER}
+	</update>
+
+    <update id="updateTeacher" parameterType="com.mbj.workload.bean.User">
+		update teacher
+		set
+		name
+		= #{name,jdbcType=VARCHAR},
+		code
+		= #{code,jdbcType=VARCHAR},
+		password =
+		#{password,jdbcType=VARCHAR},
+		isDelete =
+		#{isDelete,jdbcType=VARCHAR},
+		gender =
+		#{gender,jdbcType=VARCHAR},
+		text =
+		#{text,jdbcType=VARCHAR},
+		item =
+		#{item,jdbcType=VARCHAR}
+		where id = #{id,jdbcType=INTEGER}
+	</update>
+
+    <update id="updateAdmin" parameterType="com.mbj.workload.bean.User">
+		update admin
+		set
+		name
+		= #{name,jdbcType=VARCHAR},
+		code
+		= #{code,jdbcType=VARCHAR},
+		password =
+		#{password,jdbcType=VARCHAR},
+		isDelete =
+		#{isDelete,jdbcType=VARCHAR},
+		gender =
+		#{gender,jdbcType=VARCHAR},
+		text =
+		#{text,jdbcType=VARCHAR},
+		item =
+		#{item,jdbcType=VARCHAR}
+		where id = #{id,jdbcType=INTEGER}
+	</update>
+
+	<select id="searchStudent" resultMap="BaseResultMap"
+			parameterType="java.lang.String">
+		select
+		<include refid="PersonList" />
+		from student
+		where name like "%"#{kw,jdbcType=VARCHAR}"%" or code like "%"#{kw,jdbcType=VARCHAR}"%"
+	</select>
+
+	<select id="searchTeacher" resultMap="BaseResultMap"
+			parameterType="java.lang.String">
+		select
+		<include refid="PersonList" />
+		from teacher
+		where name like "%"#{kw,jdbcType=VARCHAR}"%" or code like "%"#{kw,jdbcType=VARCHAR}"%"
+	</select>
+
+	<select id="searchAdmin" resultMap="BaseResultMap"
+			parameterType="java.lang.String">
+		select
+		<include refid="PersonList" />
+		from admin
+		where name like "%"#{kw,jdbcType=VARCHAR}"%" or code like "%"#{kw,jdbcType=VARCHAR}"%"
+	</select>
+
+	<select id="selectStudentById" resultMap="BaseResultMap"
+			parameterType="java.lang.Integer">
+		select
+		<include refid="PersonList" />
+		from student
+		where id = #{id,jdbcType=INTEGER}
+	</select>
+
+	<select id="selectTeacherById" resultMap="BaseResultMap"
+			parameterType="java.lang.Integer">
+		select
+		<include refid="PersonList" />
+		from teacher
+		where id = #{id,jdbcType=INTEGER}
+	</select>
+
+	<select id="selectAdminById" resultMap="BaseResultMap"
+			parameterType="java.lang.Integer">
+		select
+		<include refid="PersonList" />
+		from admin
+		where id = #{id,jdbcType=INTEGER}
+	</select>
+
+
+
+
+</mapper>

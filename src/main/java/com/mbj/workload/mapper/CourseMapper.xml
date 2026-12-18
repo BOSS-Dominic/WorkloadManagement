@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.mbj.workload.dao.CourseDao">
+
+    <select id="selectAll" resultType="com.mbj.workload.bean.Course" parameterType="java.lang.String">
+        select *
+        from course
+    </select>
+
+    <delete id="deleteById" parameterType="java.lang.Integer">
+        delete
+	    from course
+	    where sid = #{sid}
+	</delete>
+
+    <update id="updateById" parameterType="com.mbj.workload.bean.Course">
+		update Course
+		set
+		opencoursename =
+		#{opencoursename,jdbcType=VARCHAR},
+		courseid =
+		#{courseid,jdbcType=VARCHAR},
+		coursename =
+		#{coursename,jdbcType=VARCHAR},
+		coursetype =
+		#{coursetype,jdbcType=VARCHAR},
+		teachername =
+		#{teachername,jdbcType=VARCHAR},
+		classname =
+		#{classname,jdbcType=VARCHAR},
+		classpersonnumber =
+		#{classpersonnumber,jdbcType=VARCHAR},
+		worktime =
+		#{worktime,jdbcType=VARCHAR},
+		worktimeinfact =
+		#{worktimeinfact,jdbcType=VARCHAR},
+		worktime =
+		#{worktime,jdbcType=VARCHAR},
+		note =
+		#{note,jdbcType=VARCHAR},
+		insideoroutside =
+		#{insideoroutside,jdbcType=VARCHAR},
+		workside =
+		#{workside,jdbcType=VARCHAR}
+		where sid = #{sid,jdbcType=INTEGER}
+	</update>
+
+    <insert id="add" parameterType="com.mbj.workload.bean.Course">
+		insert into Course
+		(sid, opencoursename,courseid,coursename,coursetype,teachername,classname,classpersonnumber,worktime,worktimeinfact,
+		concentratedordispersion,insideoroutside,workside,isbase,note)
+		values
+		(#{sid, jdbcType=VARCHAR}, #{opencoursename,jdbcType=VARCHAR},#{courseid,jdbcType=VARCHAR},#{coursename,jdbcType=VARCHAR},
+		#{coursetype,jdbcType=VARCHAR},
+		#{teachername,jdbcType=VARCHAR},#{classname,jdbcType=VARCHAR},#{classpersonnumber,jdbcType=VARCHAR},#{worktime,jdbcType=VARCHAR},#{worktimeinfact,jdbcType=VARCHAR}
+		,#{concentratedordispersion,jdbcType=VARCHAR},#{insideoroutside,jdbcType=VARCHAR},#{workside,jdbcType=VARCHAR},
+		#{isbase,jdbcType=VARCHAR},#{note,jdbcType=VARCHAR})
+	</insert>
+
+    <select id="searchCourseId" resultType="java.lang.Integer" parameterType="java.lang.Integer">
+		SELECT 	count(*) from Course
+		where sid = #{sid,jdbcType=INTEGER}
+	</select>
+
+    <!-- 查询所有课程类型 -->
+    <select id="searchCourseType" resultType="java.lang.String">
+		SELECT DISTINCT coursetype FROM `Course`
+	</select>
+
+    <insert id="importCourse" parameterType="com.mbj.workload.bean.Course">
+		insert into Course
+		(sid, opencoursename,courseid,coursename,coursetype,teachername,classname,classpersonnumber,worktime,worktimeinfact,
+		concentratedordispersion,insideoroutside,workside,isbase,note)
+		values
+		(#{sid, jdbcType=VARCHAR}, #{opencoursename,jdbcType=VARCHAR},#{courseid,jdbcType=VARCHAR},#{coursename,jdbcType=VARCHAR},
+		#{coursetype,jdbcType=VARCHAR},
+		#{teachername,jdbcType=VARCHAR},#{classname,jdbcType=VARCHAR},#{classpersonnumber,jdbcType=VARCHAR},#{worktime,jdbcType=VARCHAR},#{worktimeinfact,jdbcType=VARCHAR}
+		,#{concentratedordispersion,jdbcType=VARCHAR},#{insideoroutside,jdbcType=VARCHAR},#{workside,jdbcType=VARCHAR},
+		#{isbase,jdbcType=VARCHAR},#{note,jdbcType=VARCHAR})
+	</insert>
+
+    <select id="searchCourseBySid" resultType="java.lang.Integer" parameterType="java.lang.Integer">
+		SELECT 	count(*) from Course
+		where sid = #{sid,jdbcType=INTEGER}
+	</select>
+
+    <select id="search" resultType="com.mbj.workload.bean.Course"
+            parameterType="java.lang.String">
+		select *
+		from course
+		where CONCAT(IFNULL(`opencoursename`,''),IFNULL(`coursename`,''),IFNULL(`coursetype`,''),IFNULL(`teachername`,''),IFNULL(`classname`,''),IFNULL(`classpersonnumber`,'')) like "%"#{kw,jdbcType=VARCHAR}"%"
+	</select>
+
+	<select id="selectAllCount" resultType="java.lang.Integer">
+		SELECT 	count(*) from Course
+	</select>
+
+	<select id="selectClassTypeCount" resultType="java.lang.Integer">
+		SELECT 	count(DISTINCT coursetype) from Course
+	</select>
+
+	<select id="selectInstituteCount" resultType="java.lang.Integer">
+		SELECT 	count(DISTINCT opencoursename) from Course
+	</select>
+
+	<select id="selectLatest" resultType="com.mbj.workload.bean.Course">
+		SELECT 	* from Course
+		order by STR_TO_DATE( `note`,'%Y-%m-%d') desc limit 8;
+	</select>
+</mapper>
